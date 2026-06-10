@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Index Page Generator</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Color System & CSS Custom Properties */
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            
+            --bg-workspace: #0b0f19;
+            --sidebar-bg: rgba(17, 24, 39, 0.9);
+            --sidebar-border: rgba(255, 255, 255, 0.06);
+            
+            --input-bg: rgba(10, 15, 30, 0.7);
+            --input-border: rgba(255, 255, 255, 0.08);
+            --input-focus: #818cf8;
+            
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --text-dark: #1f2937;
+            
+            /* Document Live Config Variables */
+            --row-height: 9.5mm;
+            --paper-bg: #ffffff;
+            --paper-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+            --line-color: #4b5563; 
+            --header-bg: #f3f4f6;
+            --ink-color: #000000;
+            --zoom-level: 1.0;
+        }
+
+        /* Reset and Global Workspace Styling */
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-workspace);
+            color: var(--text-main);
+            overflow: hidden;
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Master Layout */
+        .workspace {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 1. Control Sidebar (Left Panel) */
+        .controls-sidebar {
+            width: 360px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            z-index: 10;
+            backdrop-filter: blur(20px);
+            flex-shrink: 0;
+        }
+
+        /* Brand / Header */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 4px;
+        }
+        .brand .logo {
+            font-size: 24px;
+            background: linear-gradient(135deg, #818cf8, #6366f1);
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.25);
+        }
+        .brand h2 {
+            margin: 0;
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+        }
+        .brand p {
+            margin: 2px 0 0 0;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Sidebar Tabs switching */
+        .sidebar-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--sidebar-border);
+            margin-bottom: 4px;
+            gap: 4px;
+        }
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 10px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+        .tab-btn.active {
+            color: var(--input-focus);
+            border-bottom-color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* Control Groupings */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .control-group h3 {
+            margin: 0 0 2px 0;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 6px;
+        }
+
+        /* Inputs & Options */
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .input-field label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .input-field input, .input-field select {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .input-field select option {
+            background-color: var(--bg-workspace);
+            color: var(--text-main);
+        }
+        .input-field input:focus, .input-field select:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.15);
+        }
+
+        /* Color Preset Inputs */
+        .color-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        .color-input-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 8px 4px;
+        }
+        .color-input-wrapper label {
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        .color-input-wrapper input[type="color"] {
+            border: none;
+            background: none;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            cursor: pointer;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Sliders */
+        .slider-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .slider-label span:nth-child(2) {
+            color: var(--input-focus);
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .row-adjust-buttons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-icon {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-main);
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+        .btn-icon:hover {
+            background: var(--primary-glow);
+            border-color: var(--input-focus);
+            color: white;
+        }
+        .row-adjust-buttons input[type="range"] {
+            flex-grow: 1;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 5px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.08);
+            outline: none;
+            margin: 8px 0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(99, 102, 241, 0.5);
+            transition: all 0.1s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        /* Buttons Styling */
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 11px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.4);
+            background: linear-gradient(135deg, #4f46e5, #4338ca);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+        .icon {
+            width: 16px;
+            height: 16px;
+            stroke-width: 2.5px;
+        }
+
+        /* Cards */
+        .tip-card {
+            background: rgba(99, 102, 241, 0.04);
+            border: 1px dashed rgba(99, 102, 241, 0.15);
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+        .tip-card strong {
+            color: #a5b4fc;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .tip-card p {
+            margin: 0;
+            color: var(--text-muted);
+        }
+        
+        .warning-card {
+            background: rgba(245, 158, 11, 0.06);
+            border: 1px dashed rgba(245, 158, 11, 0.25);
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 11px;
+            line-height: 1.4;
+            color: #f59e0b;
+        }
+        .warning-card strong {
+            color: #fbbf24;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* 2. Preview Workspace Pane (Right Panel) */
+        .preview-pane {
+            flex-grow: 1;
+            height: 100vh;
+            overflow-y: auto;
+            background-color: var(--bg-workspace);
+            background-image: 
+                radial-gradient(rgba(99, 102, 241, 0.05) 1.5px, transparent 0),
+                radial-gradient(rgba(99, 102, 241, 0.05) 1.5px, transparent 0);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        .preview-header {
+            width: 100%;
+            max-width: 210mm;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .preview-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.75px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .preview-badge {
+            background: rgba(99, 102, 241, 0.12);
+            color: #a5b4fc;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        /* Zoom Scale Controls Toolbar */
+        .zoom-toolbar {
+            display: flex;
+            align-items: center;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid var(--sidebar-border);
+            border-radius: 20px;
+            padding: 2px 4px;
+            gap: 2px;
+        }
+        .zoom-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .zoom-btn:hover {
+            color: var(--text-main);
+        }
+        .zoom-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* A4 Page Layout Container */
+        .paper-scaler {
+            transform: scale(var(--zoom-level));
+            transform-origin: top center;
+            margin-bottom: 40px;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .paper {
+            background: var(--paper-bg);
+            color: var(--ink-color);
+            box-shadow: var(--paper-shadow);
+            border-radius: 4px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            overflow: hidden;
+            
+            /* Margin defaults dynamically overriden by JS */
+            padding-top: 20mm;
+            padding-bottom: 20mm;
+            padding-left: 20mm;
+            padding-right: 20mm;
+        }
+
+        /* Page Size Classes (Standard sizes) */
+        .paper.size-a4 { width: 210mm; height: 297mm; min-height: 297mm; }
+        .paper.size-letter { width: 215.9mm; height: 279.4mm; min-height: 279.4mm; }
+        .paper.size-a5 { width: 148mm; height: 210mm; min-height: 210mm; }
+        .paper.size-a3 { width: 297mm; height: 420mm; min-height: 420mm; }
+
+        /* Dynamic Vector Page Borders */
+        .page-border {
+            position: absolute;
+            top: var(--border-padding, 5mm);
+            left: var(--border-padding, 5mm);
+            right: var(--border-padding, 5mm);
+            bottom: var(--border-padding, 5mm);
+            pointer-events: none;
+            z-index: 2;
+            box-sizing: border-box;
+        }
+        /* Decorative double-border rules */
+        .page-border.border-decorative {
+            border: 1px solid var(--border-color, #4b5563);
+            padding: 3px;
+        }
+        .page-border.border-decorative::after {
+            content: '';
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: var(--border-width, 2px) solid var(--border-color, #4b5563);
+            box-sizing: border-box;
+        }
+
+        /* Watermark Background Layer */
+        .watermark-layer {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(var(--watermark-angle, -45deg));
+            font-size: var(--watermark-size, 60px);
+            font-weight: 800;
+            color: var(--border-color, #4b5563);
+            opacity: var(--watermark-opacity, 0.08);
+            text-transform: uppercase;
+            white-space: nowrap;
+            pointer-events: none;
+            user-select: none;
+            z-index: 1; /* Under the table grid */
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Printable content wrap to block border overlaps */
+        .printable-content {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* H1 Title */
+        .paper h1 {
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin: 0 0 20px 0;
+            font-size: 26px;
+            color: inherit;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+        }
+
+        /* Student Info layout on Paper */
+        .info-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 12px 28px;
+            margin-bottom: 24px;
+        }
+
+        .info-group {
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .info-label {
+            font-weight: 700;
+            font-size: 12px;
+            margin-right: 8px;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+
+        .info-line {
+            flex-grow: 1;
+            border-bottom: 1.5px dotted var(--ink-color);
+            height: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 0 6px;
+            line-height: 20px;
+            text-transform: uppercase;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .info-line:hover {
+            background-color: rgba(99, 102, 241, 0.05);
+            cursor: text;
+        }
+
+        .info-line:focus {
+            background-color: rgba(99, 102, 241, 0.08);
+            border-bottom-style: solid;
+            border-bottom-width: 1.5px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        /* Index Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 5px;
+            table-layout: fixed;
+            background: transparent;
+        }
+
+        th, td {
+            border: 1px solid var(--line-color);
+            padding: 8px 6px;
+            font-size: 12px;
+            text-align: center;
+            vertical-align: middle;
+            box-sizing: border-box;
+            overflow: hidden;
+            word-wrap: break-word;
+            color: inherit;
+        }
+
+        th {
+            background-color: var(--header-bg);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 10.5px;
+            letter-spacing: 0.75px;
+            height: 10mm;
+            outline: none;
+        }
+
+        tbody tr {
+            height: var(--row-height);
+        }
+
+        /* Customizable grid layouts */
+        table.grid-horizontal th, table.grid-horizontal td {
+            border-left: none;
+            border-right: none;
+        }
+        table.grid-minimal th, table.grid-minimal td {
+            border: none;
+            border-bottom: 1.2px solid var(--line-color);
+        }
+        table.grid-minimal th {
+            border-bottom: 2px solid var(--line-color);
+            background: transparent !important;
+        }
+
+        /* Align Topic column text left */
+        td:nth-child(3),
+        th:nth-child(3) {
+            text-align: left;
+            padding-left: 12px;
+        }
+
+        /* Columns widths settings */
+        .col-no { width: 12%; }
+        .col-date { width: 15%; }
+        .col-topic { width: 45%; }
+        .col-page { width: 13%; }
+        .col-sig { width: 15%; }
+
+        /* WYSIWYG Editable Cells */
+        .editable-cell {
+            outline: none;
+        }
+        .editable-cell:hover {
+            background-color: rgba(99, 102, 241, 0.05);
+            cursor: text;
+        }
+        .editable-cell:focus {
+            background-color: rgba(99, 102, 241, 0.08);
+            box-shadow: inset 0 0 0 1.5px var(--primary);
+        }
+
+        /* HTML Content placeholders */
+        [contenteditable="true"]:empty::before {
+            content: attr(data-placeholder);
+            color: #9ca3af;
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        /* Printing Adjustments & CSS Override */
+        @media print {
+            @page {
+                margin: 0;
+            }
+            
+            html, body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                display: block !important;
+                width: auto !important;
+                height: auto !important;
+                overflow: visible !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .workspace {
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            
+            .preview-pane {
+                padding: 0 !important;
+                margin: 0 !important;
+                background: none !important;
+                display: block !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+
+            .paper-scaler {
+                transform: none !important;
+                margin: 0 !important;
+                height: auto !important;
+            }
+            
+            .paper {
+                margin: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                background: #ffffff !important;
+                page-break-after: avoid !important;
+                page-break-inside: avoid !important;
+                box-sizing: border-box !important;
+            }
+
+            /* Force lock page dimensions in print view */
+            .paper.size-a4 { width: 210mm !important; height: 297mm !important; }
+            .paper.size-letter { width: 215.9mm !important; height: 279.4mm !important; }
+            .paper.size-a5 { width: 148mm !important; height: 210mm !important; }
+            .paper.size-a3 { width: 297mm !important; height: 420mm !important; }
+            
+            th {
+                background-color: var(--header-bg) !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            [contenteditable="true"]:empty::before {
+                content: "" !important;
+            }
+        }
+
+
+    </style>
+</head>
+
+<body>
+
+    <div class="workspace">
+        
+        <!-- Sidebar Controls (Left Side, Hidden on Print) -->
+        <aside class="controls-sidebar no-print">
+            
+            <!-- App Header -->
+            <div class="brand">
+                <div class="logo">📋</div>
+                <div>
+                    <h2>Lab Index</h2>
+                    <p>Advanced PDF Generator</p>
+                </div>
+            </div>
+
+            <!-- Tab Switching Bar -->
+            <div class="sidebar-tabs">
+                <button id="btn-tab-page" class="tab-btn active" onclick="switchTab('page')">Page</button>
+                <button id="btn-tab-design" class="tab-btn" onclick="switchTab('design')">Design</button>
+                <button id="btn-tab-content" class="tab-btn" onclick="switchTab('content')">Content</button>
+            </div>
+            
+            <!-- TAB 1: PAGE SETUP -->
+            <div id="tab-page" class="tab-content active">
+                <div class="control-group">
+                    <h3>📄 Document Dimensions</h3>
+                    
+                    <div class="input-field">
+                        <label for="select-page-size">Page Size Presets</label>
+                        <select id="select-page-size" onchange="updatePageSize()">
+                            <option value="a4">A4 Portrait (210 x 297 mm)</option>
+                            <option value="letter">US Letter (216 x 279 mm)</option>
+                            <option value="a5">A5 Portrait (148 x 210 mm)</option>
+                            <option value="a3">A3 Portrait (297 x 420 mm)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-field">
+                        <label for="select-document-font">Typography Font</label>
+                        <select id="select-document-font" onchange="updateDocumentFont()">
+                            <option value="sans">Sans-Serif (Modern Inter)</option>
+                            <option value="serif">Serif (Classic Georgia)</option>
+                            <option value="mono">Monospace (Tech Courier)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>📏 Page Margins</h3>
+                    
+                    <div class="slider-field">
+                        <div class="slider-label">
+                            <span>Top/Bottom Margin</span>
+                            <span id="margin-tb-display">20mm</span>
+                        </div>
+                        <input type="range" id="margin-tb-input" min="10" max="30" value="20" step="1" oninput="updateMargins()">
+                    </div>
+
+                    <div class="slider-field">
+                        <div class="slider-label">
+                            <span>Left/Right Margin</span>
+                            <span id="margin-lr-display">20mm</span>
+                        </div>
+                        <input type="range" id="margin-lr-input" min="10" max="30" value="20" step="1" oninput="updateMargins()">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>🎨 Design Palette</h3>
+                    <div class="color-row">
+                        <div class="color-input-wrapper">
+                            <label for="ink-color-input">Ink Color</label>
+                            <input type="color" id="ink-color-input" value="#000000" oninput="updateColors()">
+                        </div>
+                        <div class="color-input-wrapper">
+                            <label for="grid-color-input">Grid Lines</label>
+                            <input type="color" id="grid-color-input" value="#4b5563" oninput="updateColors()">
+                        </div>
+                        <div class="color-input-wrapper">
+                            <label for="header-bg-input">Header BG</label>
+                            <input type="color" id="header-bg-input" value="#f3f4f6" oninput="updateColors()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: AESTHETICS & WATERMARK -->
+            <div id="tab-design" class="tab-content">
+                <div class="control-group">
+                    <h3>🖼️ Frame Border</h3>
+                    
+                    <div class="input-field">
+                        <label for="select-border-style">Border Style</label>
+                        <select id="select-border-style" onchange="updateBorders()">
+                            <option value="none">None</option>
+                            <option value="solid">Single Thin Solid</option>
+                            <option value="double">Double Border Line</option>
+                            <option value="dashed">Dashed Border</option>
+                            <option value="decorative">Decorative Certificate Frame</option>
+                        </select>
+                    </div>
+
+                    <div class="input-field">
+                        <label for="select-grid-style">Table Grid Layout</label>
+                        <select id="select-grid-style" onchange="updateGridStyle()">
+                            <option value="full">Full Grid Borders</option>
+                            <option value="horizontal">Horizontal Rows Only</option>
+                            <option value="minimal">Minimalist Bottom Divider</option>
+                        </select>
+                    </div>
+
+                    <div class="slider-field">
+                        <div class="slider-label">
+                            <span>Border Color</span>
+                        </div>
+                        <div class="input-field">
+                            <input type="color" id="border-color-input" value="#4b5563" oninput="updateBorders()" style="width:100%; height:32px; padding:0; cursor:pointer;">
+                        </div>
+                    </div>
+
+                    <div class="slider-field">
+                        <div class="slider-label">
+                            <span>Border Thickness</span>
+                            <span id="border-width-display">2px</span>
+                        </div>
+                        <input type="range" id="border-width-input" min="1" max="6" value="2" step="1" oninput="updateBorders()">
+                    </div>
+
+                    <div class="slider-field">
+                        <div class="slider-label">
+                            <span>Border Offset / Padding</span>
+                            <span id="border-padding-display">5mm</span>
+                        </div>
+                        <input type="range" id="border-padding-input" min="2" max="15" value="5" step="0.5" oninput="updateBorders()">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>👻 Page Watermark</h3>
+                    
+                    <div class="input-field">
+                        <label for="watermark-input">Watermark Text</label>
+                        <input type="text" id="watermark-input" placeholder="E.g., DEPARTMENT COPY" value="" oninput="updateWatermark()">
+                    </div>
+
+                    <div class="slider-field">
+                        <div class="slider-label">
+                            <span>Watermark Opacity</span>
+                            <span id="watermark-opacity-display">8%</span>
+                        </div>
+                        <input type="range" id="watermark-opacity-input" min="0" max="0.4" step="0.01" value="0.08" oninput="updateWatermark()">
+                    </div>
+
+                    <div class="slider-field">
+                        <div class="slider-label">
+                            <span>Watermark Angle</span>
+                            <span id="watermark-angle-display">-45°</span>
+                        </div>
+                        <input type="range" id="watermark-angle-input" min="-90" max="90" step="5" value="-45" oninput="updateWatermark()">
+                    </div>
+
+                    <div class="slider-field">
+                        <div class="slider-label">
+                            <span>Watermark Font Size</span>
+                            <span id="watermark-size-display">60px</span>
+                        </div>
+                        <input type="range" id="watermark-size-input" min="20" max="120" step="5" value="60" oninput="updateWatermark()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: CONTENT & DETAILS -->
+            <div id="tab-content" class="tab-content">
+                <!-- Student Details Input -->
+                <div class="control-group">
+                    <h3>👤 Student Details</h3>
+                    
+                    <div class="input-field">
+                        <label for="input-name">Student Name</label>
+                        <input type="text" id="input-name" placeholder="E.g., John Doe" autocomplete="off">
+                    </div>
+
+                    <div class="input-field">
+                        <label for="input-subject">Subject / Course</label>
+                        <input type="text" id="input-subject" placeholder="E.g., Digital Electronics Lab" autocomplete="off">
+                    </div>
+                    
+                    <div class="input-field">
+                        <label for="input-roll">Roll Number</label>
+                        <input type="text" id="input-roll" placeholder="E.g., CS-102" autocomplete="off">
+                    </div>
+                    
+                    <div class="input-field">
+                        <label for="input-dept">Department</label>
+                        <input type="text" id="input-dept" placeholder="E.g., Information Technology" autocomplete="off">
+                    </div>
+                </div>
+                
+                <!-- Table Row Count & Spacing -->
+                <div class="control-group">
+                    <h3>⚙️ Table Rows Configuration</h3>
+                    
+                    <div class="slider-field">
+                        <div class="slider-label">
+                            <span>Row Count</span>
+                            <span id="row-count-display">21</span>
+                        </div>
+                        <div class="row-adjust-buttons">
+                            <button type="button" class="btn-icon" onclick="adjustRowCount(-1)">−</button>
+                            <input type="range" id="row-count-input" min="1" max="35" value="21" step="1">
+                            <button type="button" class="btn-icon" onclick="adjustRowCount(1)">+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="slider-field">
+                        <div class="slider-label">
+                            <span>Row Spacing / Height</span>
+                            <span id="row-height-display">9.5mm</span>
+                        </div>
+                        <input type="range" id="row-height-input" min="7" max="14" value="9.5" step="0.5">
+                    </div>
+                </div>
+
+                <!-- Auto-Fill Dates Tool -->
+                <div class="control-group">
+                    <h3>📅 Auto-populate Dates</h3>
+                    <div class="input-field">
+                        <label for="auto-date-start">Start Date</label>
+                        <input type="date" id="auto-date-start">
+                    </div>
+                    <div class="input-field">
+                        <label for="auto-date-interval">Recurrence Interval</label>
+                        <select id="auto-date-interval">
+                            <option value="7">Weekly (Every 7 Days)</option>
+                            <option value="14">Fortnightly (Every 14 Days)</option>
+                            <option value="1">Daily (Every Day)</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="applyAutoDates()" style="width:100%;">Apply Auto-Dates</button>
+                </div>
+            </div>
+
+
+            
+            <!-- Alert Card for Page Spillovers (Dynamic) -->
+            <div id="page-overflow-warning" class="warning-card" style="display: none;">
+                <strong>⚠️ Page Overflow Warning</strong>
+                Your current settings exceed the single-page height. Rows will spill onto Page 2 when printing. Decrease row count, margins, or row height to fit.
+            </div>
+            
+            <!-- Actions Section (Static at bottom of sidebar) -->
+            <div class="control-group" style="margin-top:auto; padding-top:10px; border-top:1px solid rgba(255,255,255,0.05);">
+                <h3>⚡ Exporter & Helper</h3>
+                
+                <button class="btn btn-primary" onclick="window.print()">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Save as PDF / Print
+                </button>
+                
+                <div class="btn-grid">
+                    <button class="btn btn-secondary" onclick="prefillSampleData()">Prefill Data</button>
+                    <button class="btn btn-secondary" onclick="clearTable()">Clear Cells</button>
+                    <button class="btn btn-secondary" style="grid-column: span 2; border-color: rgba(239, 68, 68, 0.2); color: #f87171;" onclick="resetTemplate()">Reset Template</button>
+                </div>
+            </div>
+            
+        </aside>
+
+        <!-- Right Side Preview Pane (Shows Real-Time A4 Simulation) -->
+        <main class="preview-pane">
+            
+            <!-- Floating Preview Header Bar -->
+            <div class="preview-header no-print">
+                <div class="preview-title">
+                    <span>Document Canvas Preview</span>
+                </div>
+                
+                <!-- Scaling Zoom Controls -->
+                <div class="zoom-toolbar">
+                    <button id="zoom-btn-60" class="zoom-btn" onclick="setZoom(0.6)">60%</button>
+                    <button id="zoom-btn-75" class="zoom-btn" onclick="setZoom(0.75)">75%</button>
+                    <button id="zoom-btn-90" class="zoom-btn" onclick="setZoom(0.9)">90%</button>
+                    <button id="zoom-btn-100" class="zoom-btn active" onclick="setZoom(1.0)">100%</button>
+                    <button id="zoom-btn-120" class="zoom-btn" onclick="setZoom(1.2)">120%</button>
+                </div>
+
+                <div id="print-guide-badge" class="preview-badge">A4 PORTRAIT</div>
+            </div>
+            
+            <!-- Virtual Scalable Canvas Wrap -->
+            <div class="paper-scaler" id="sheet-scaler">
+                
+                <!-- Virtual Paper Sheet -->
+                <div class="paper size-a4" id="paper-sheet">
+                    
+                    <!-- Dynamic Page Border Layer -->
+                    <div class="page-border" id="preview-border" style="display: none;"></div>
+
+                    <!-- Watermark Layer -->
+                    <div class="watermark-layer" id="preview-watermark" style="display: none;"></div>
+
+                    <!-- Main Printable Content Wrap -->
+                    <div class="printable-content">
+                        <h1 contenteditable="true" id="sheet-title">INDEX</h1>
+
+                        <!-- Top Student Info lines -->
+                        <div class="info-section">
+                            <div class="info-group full-width">
+                                <span class="info-label">👤 NAME:</span>
+                                <div class="info-line" id="preview-name" contenteditable="true" data-placeholder="Click to type name..."></div>
+                            </div>
+                            <div class="info-group full-width">
+                                <span class="info-label">📚 SUBJECT:</span>
+                                <div class="info-line" id="preview-subject" contenteditable="true" data-placeholder="Click to type subject..."></div>
+                            </div>
+                            <div class="info-group">
+                                <span class="info-label">🔢 ROLL NO:</span>
+                                <div class="info-line" id="preview-roll" contenteditable="true" data-placeholder="Click to type roll no..."></div>
+                            </div>
+                            <div class="info-group">
+                                <span class="info-label">🏢 DEPARTMENT:</span>
+                                <div class="info-line" id="preview-dept" contenteditable="true" data-placeholder="Click to type department..."></div>
+                            </div>
+                        </div>
+
+                        <!-- Main Index Table -->
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="col-no" contenteditable="true">🔬 Exp No.</th>
+                                    <th class="col-date" contenteditable="true">📅 Date</th>
+                                    <th class="col-topic" contenteditable="true">📝 Topic</th>
+                                    <th class="col-page" contenteditable="true">📖 Page No.</th>
+                                    <th class="col-sig" contenteditable="true">✍️ Signature</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <!-- Instantiated dynamically via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+        </main>
+        
+    </div>
+
+    <!-- Interface Controller Logic -->
+    <script>
+        // DOM Handles
+        const nameInput = document.getElementById('input-name');
+        const subjectInput = document.getElementById('input-subject');
+        const rollInput = document.getElementById('input-roll');
+        const deptInput = document.getElementById('input-dept');
+
+        const previewName = document.getElementById('preview-name');
+        const previewSubject = document.getElementById('preview-subject');
+        const previewRoll = document.getElementById('preview-roll');
+        const previewDept = document.getElementById('preview-dept');
+
+        const rowCountInput = document.getElementById('row-count-input');
+        const rowCountDisplay = document.getElementById('row-count-display');
+        const rowHeightInput = document.getElementById('row-height-input');
+        const rowHeightDisplay = document.getElementById('row-height-display');
+        
+        const paperSheet = document.getElementById('paper-sheet');
+        const sheetScaler = document.getElementById('sheet-scaler');
+        const tableBody = document.getElementById('table-body');
+        const warningCard = document.getElementById('page-overflow-warning');
+        
+        const printPageStyle = document.createElement('style');
+        printPageStyle.id = 'print-page-style';
+        document.head.appendChild(printPageStyle);
+
+        // --- 1. Tab Switching Controller ---
+        function switchTab(tabId) {
+            // Remove active classes
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class
+            document.getElementById('btn-tab-' + tabId).classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        // --- 2. Live Page Zoom Controller ---
+        function setZoom(scaleValue) {
+            document.querySelectorAll('.zoom-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Highlight current scale button
+            const scaleInt = Math.round(scaleValue * 100);
+            const btn = document.getElementById('zoom-btn-' + scaleInt);
+            if (btn) btn.classList.add('active');
+            
+            // Apply scale
+            sheetScaler.style.setProperty('--zoom-level', scaleValue);
+        }
+
+        // --- Typography Font Customizer ---
+        function updateDocumentFont() {
+            const font = document.getElementById('select-document-font').value;
+            if (font === 'serif') {
+                paperSheet.style.fontFamily = "'Georgia', serif";
+            } else if (font === 'mono') {
+                paperSheet.style.fontFamily = "'Courier New', monospace";
+            } else {
+                paperSheet.style.fontFamily = "'Inter', sans-serif";
+            }
+        }
+
+        // --- Table Grid Style Customizer ---
+        function updateGridStyle() {
+            const gridStyle = document.getElementById('select-grid-style').value;
+            const table = paperSheet.querySelector('table');
+            
+            table.className = '';
+            if (gridStyle === 'horizontal') {
+                table.classList.add('grid-horizontal');
+            } else if (gridStyle === 'minimal') {
+                table.classList.add('grid-minimal');
+            }
+        }
+
+        // --- Auto Dates Populator Tool ---
+        function applyAutoDates() {
+            const dateVal = document.getElementById('auto-date-start').value;
+            if (!dateVal) {
+                alert("Please select a start date first!");
+                return;
+            }
+            const interval = parseInt(document.getElementById('auto-date-interval').value);
+            
+            let currentDate = new Date(dateVal);
+            const rows = tableBody.rows;
+            for (let i = 0; i < rows.length; i++) {
+                const dd = String(currentDate.getDate()).padStart(2, '0');
+                const mm = String(currentDate.getMonth() + 1).padStart(2, '0');
+                const yyyy = currentDate.getFullYear();
+                rows[i].cells[1].textContent = `${dd}/${mm}/${yyyy}`;
+                
+                currentDate.setDate(currentDate.getDate() + interval);
+            }
+        }
+
+        // --- Reset Template to Factory Defaults ---
+        function resetTemplate() {
+            if (confirm("Are you sure you want to reset all document settings and contents back to defaults?")) {
+                // Clear metadata inputs
+                nameInput.value = "";
+                subjectInput.value = "";
+                rollInput.value = "";
+                deptInput.value = "";
+                previewName.textContent = "";
+                previewSubject.textContent = "";
+                previewRoll.textContent = "";
+                previewDept.textContent = "";
+                
+                // Clear Date Tool
+                document.getElementById('auto-date-start').value = "";
+                
+                // Title Reset
+                document.getElementById('sheet-title').textContent = "INDEX";
+                
+                // Page Size Reset
+                document.getElementById('select-page-size').value = "a4";
+                updatePageSize();
+                
+                // Margins Reset
+                document.getElementById('margin-tb-input').value = 20;
+                document.getElementById('margin-lr-input').value = 20;
+                updateMargins();
+                
+                // Font Reset
+                document.getElementById('select-document-font').value = "sans";
+                updateDocumentFont();
+                
+                // Colors Reset
+                document.getElementById('ink-color-input').value = "#000000";
+                document.getElementById('grid-color-input').value = "#4b5563";
+                document.getElementById('header-bg-input').value = "#f3f4f6";
+                updateColors();
+                
+                // Borders Reset
+                document.getElementById('select-border-style').value = "none";
+                document.getElementById('border-color-input').value = "#4b5563";
+                document.getElementById('border-width-input').value = 2;
+                document.getElementById('border-padding-input').value = 5;
+                updateBorders();
+                
+                // Watermark Reset
+                document.getElementById('watermark-input').value = "";
+                document.getElementById('watermark-opacity-input').value = 0.08;
+                document.getElementById('watermark-angle-input').value = -45;
+                document.getElementById('watermark-size-input').value = 60;
+                updateWatermark();
+                
+                // Table grid style reset
+                document.getElementById('select-grid-style').value = "full";
+                updateGridStyle();
+                
+                // Table count resets
+                rowCountInput.value = 21;
+                rowHeightInput.value = 9.5;
+                rowHeightDisplay.textContent = "9.5mm";
+                paperSheet.style.setProperty('--row-height', '9.5mm');
+                setRowCount(21);
+                
+                // Clear cell values
+                clearTable();
+            }
+        }
+
+
+
+        // --- 3. Page Sizes & Settings Config ---
+        function updatePageSize() {
+            const size = document.getElementById('select-page-size').value;
+            const badge = document.getElementById('print-guide-badge');
+            
+            // Update paper layout container
+            paperSheet.className = 'paper';
+            paperSheet.classList.add('size-' + size);
+            
+            // Update labels
+            badge.textContent = size.toUpperCase() + " PORTRAIT";
+            
+            // Intelligent row counts optimization for smaller/larger paper sheets
+            if (size === 'a5') {
+                if (parseInt(rowCountInput.value) > 13) setRowCount(12);
+                rowHeightInput.value = 8.0;
+                rowHeightDisplay.textContent = "8.0mm";
+                paperSheet.style.setProperty('--row-height', '8.0mm');
+            } else if (size === 'a3') {
+                if (parseInt(rowCountInput.value) < 26) setRowCount(30);
+                rowHeightInput.value = 10.5;
+                rowHeightDisplay.textContent = "10.5mm";
+                paperSheet.style.setProperty('--row-height', '10.5mm');
+            } else { // a4 / letter
+                if (parseInt(rowCountInput.value) < 18 || parseInt(rowCountInput.value) > 24) setRowCount(21);
+                rowHeightInput.value = 9.5;
+                rowHeightDisplay.textContent = "9.5mm";
+                paperSheet.style.setProperty('--row-height', '9.5mm');
+            }
+            
+            checkPageOverflow();
+        }
+
+        function updateMargins() {
+            const tb = document.getElementById('margin-tb-input').value;
+            const lr = document.getElementById('margin-lr-input').value;
+            
+            document.getElementById('margin-tb-display').textContent = tb + 'mm';
+            document.getElementById('margin-lr-display').textContent = lr + 'mm';
+            
+            paperSheet.style.paddingTop = tb + 'mm';
+            paperSheet.style.paddingBottom = tb + 'mm';
+            paperSheet.style.paddingLeft = lr + 'mm';
+            paperSheet.style.paddingRight = lr + 'mm';
+            
+            checkPageOverflow();
+        }
+
+        // --- 4. Borders & Watermarks Config ---
+        function updateBorders() {
+            const borderStyle = document.getElementById('select-border-style').value;
+            const borderEl = document.getElementById('preview-border');
+            const borderWidth = document.getElementById('border-width-input').value;
+            const borderPadding = document.getElementById('border-padding-input').value;
+            const borderColor = document.getElementById('border-color-input').value;
+            
+            document.getElementById('border-width-display').textContent = borderWidth + 'px';
+            document.getElementById('border-padding-display').textContent = borderPadding + 'mm';
+            
+            // Reset styles
+            borderEl.className = 'page-border';
+            borderEl.style.border = 'none';
+            borderEl.style.padding = '0';
+            borderEl.style.display = 'none';
+            
+            if (borderStyle === 'none') {
+                return;
+            }
+            
+            borderEl.style.display = 'block';
+            borderEl.style.setProperty('--border-padding', borderPadding + 'mm');
+            borderEl.style.setProperty('--border-width', borderWidth + 'px');
+            borderEl.style.setProperty('--border-color', borderColor);
+            
+            if (borderStyle === 'decorative') {
+                borderEl.classList.add('border-decorative');
+            } else {
+                borderEl.style.border = `${borderWidth}px ${borderStyle} ${borderColor}`;
+            }
+        }
+
+        function updateWatermark() {
+            const text = document.getElementById('watermark-input').value;
+            const opacity = document.getElementById('watermark-opacity-input').value;
+            const angle = document.getElementById('watermark-angle-input').value;
+            const size = document.getElementById('watermark-size-input').value;
+            const watermarkEl = document.getElementById('preview-watermark');
+            
+            document.getElementById('watermark-opacity-display').textContent = Math.round(opacity * 100) + '%';
+            document.getElementById('watermark-angle-display').textContent = angle + '°';
+            document.getElementById('watermark-size-display').textContent = size + 'px';
+            
+            if (text.trim() === '') {
+                watermarkEl.style.display = 'none';
+                return;
+            }
+            
+            watermarkEl.style.display = 'flex';
+            watermarkEl.textContent = text;
+            watermarkEl.style.setProperty('--watermark-opacity', opacity);
+            watermarkEl.style.setProperty('--watermark-angle', angle + 'deg');
+            watermarkEl.style.setProperty('--watermark-size', size + 'px');
+        }
+
+        function updateColors() {
+            const inkColor = document.getElementById('ink-color-input').value;
+            const gridColor = document.getElementById('grid-color-input').value;
+            const headerBg = document.getElementById('header-bg-input').value;
+            
+            paperSheet.style.setProperty('--ink-color', inkColor);
+            paperSheet.style.setProperty('--line-color', gridColor);
+            paperSheet.style.setProperty('--header-bg', headerBg);
+            
+            // Align watermark and borders if not overridden
+            const borderStyle = document.getElementById('select-border-style').value;
+            if (borderStyle !== 'none') {
+                updateBorders();
+            }
+        }
+
+        // --- 5. Student Metadata & Table Rows Sync ---
+        nameInput.addEventListener('input', () => { previewName.textContent = nameInput.value; });
+        subjectInput.addEventListener('input', () => { previewSubject.textContent = subjectInput.value; });
+        rollInput.addEventListener('input', () => { previewRoll.textContent = rollInput.value; });
+        deptInput.addEventListener('input', () => { previewDept.textContent = deptInput.value; });
+
+        previewName.addEventListener('input', () => { nameInput.value = previewName.textContent; });
+        previewSubject.addEventListener('input', () => { subjectInput.value = previewSubject.textContent; });
+        previewRoll.addEventListener('input', () => { rollInput.value = previewRoll.textContent; });
+        previewDept.addEventListener('input', () => { deptInput.value = previewDept.textContent; });
+
+        rowHeightInput.addEventListener('input', () => {
+            const val = parseFloat(rowHeightInput.value).toFixed(1);
+            rowHeightDisplay.textContent = val + "mm";
+            paperSheet.style.setProperty('--row-height', val + 'mm');
+            checkPageOverflow();
+        });
+
+        function adjustRowCount(delta) {
+            let val = parseInt(rowCountInput.value) + delta;
+            val = Math.max(parseInt(rowCountInput.min), Math.min(parseInt(rowCountInput.max), val));
+            setRowCount(val);
+        }
+
+        rowCountInput.addEventListener('input', () => {
+            setRowCount(parseInt(rowCountInput.value));
+        });
+
+        // Smart dynamic appenders to keep cell text intact during count edits
+        function setRowCount(targetCount) {
+            const currentCount = tableBody.rows.length;
+            
+            if (targetCount > currentCount) {
+                for (let i = currentCount; i < targetCount; i++) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="editable-cell" contenteditable="true" data-placeholder="${i + 1}"></td>
+                        <td class="editable-cell" contenteditable="true" data-placeholder="--/--"></td>
+                        <td class="editable-cell" contenteditable="true" data-placeholder="Experiment topic title..."></td>
+                        <td class="editable-cell" contenteditable="true" data-placeholder="--"></td>
+                        <td></td>
+                    `;
+                    tableBody.appendChild(tr);
+                }
+            } else if (targetCount < currentCount) {
+                for (let i = currentCount; i > targetCount; i--) {
+                    tableBody.lastElementChild.remove();
+                }
+            }
+            
+            rowCountDisplay.textContent = targetCount;
+            rowCountInput.value = targetCount;
+            
+            checkPageOverflow();
+        }
+
+        // Live page overflow warning tracker
+        function checkPageOverflow() {
+            requestAnimationFrame(() => {
+                const totalHeight = paperSheet.scrollHeight;
+                const clientHeight = paperSheet.clientHeight; 
+                
+                if (totalHeight > clientHeight + 4) {
+                    warningCard.style.display = 'block';
+                } else {
+                    warningCard.style.display = 'none';
+                }
+            });
+        }
+
+        // Prefill template demo data
+        const sampleExperiments = [
+            { no: "1", date: "02/06/2026", topic: "Study of basic building gates and truth table validation", page: "1-4" },
+            { no: "2", date: "09/06/2026", topic: "Design and implementation of Half Adder and Full Adder", page: "5-10" },
+            { no: "3", date: "16/06/2026", topic: "Design and verification of 4-bit Binary Parallel Adder", page: "11-15" },
+            { no: "4", date: "23/06/2026", topic: "Encoder and Decoder logic verification using MSI ICs", page: "16-20" },
+            { no: "5", date: "30/06/2026", topic: "Multiplexer and Demultiplexer implementation structures", page: "21-25" },
+            { no: "6", date: "07/07/2026", topic: "Design of Flip Flops: SR, JK, D, and T using logic gates", page: "26-31" },
+            { no: "7", date: "14/07/2026", topic: "Design of Asynchronous and Synchronous Ripple Counters", page: "32-38" }
+        ];
+
+        function prefillSampleData() {
+            nameInput.value = "Pushkar Kumar";
+            subjectInput.value = "Digital Electronics Lab";
+            rollInput.value = "CS-2026-042";
+            deptInput.value = "Computer Science & Engineering";
+            
+            previewName.textContent = "Pushkar Kumar";
+            previewSubject.textContent = "Digital Electronics Lab";
+            previewRoll.textContent = "CS-2026-042";
+            previewDept.textContent = "Computer Science & Engineering";
+            
+            // Adjust row count to accommodate sample data if too low
+            const targetCount = Math.max(parseInt(rowCountInput.value), sampleExperiments.length);
+            setRowCount(targetCount);
+            
+            const rows = tableBody.rows;
+            for (let i = 0; i < sampleExperiments.length; i++) {
+                rows[i].cells[0].textContent = sampleExperiments[i].no;
+                rows[i].cells[1].textContent = sampleExperiments[i].date;
+                rows[i].cells[2].textContent = sampleExperiments[i].topic;
+                rows[i].cells[3].textContent = sampleExperiments[i].page;
+            }
+        }
+
+        // Clear all fields & rows
+        function clearTable() {
+            nameInput.value = "";
+            subjectInput.value = "";
+            rollInput.value = "";
+            deptInput.value = "";
+            previewName.textContent = "";
+            previewSubject.textContent = "";
+            previewRoll.textContent = "";
+            previewDept.textContent = "";
+            
+            const rows = tableBody.rows;
+            for (let i = 0; i < rows.length; i++) {
+                rows[i].cells[0].textContent = "";
+                rows[i].cells[1].textContent = "";
+                rows[i].cells[2].textContent = "";
+                rows[i].cells[3].textContent = "";
+                rows[i].cells[4].textContent = "";
+            }
+        }
+
+        // --- 6. Printer Size Driver Interceptors ---
+        window.onbeforeprint = () => {
+            const size = document.getElementById('select-page-size').value;
+            let sizeStr = 'A4 portrait';
+            
+            if (size === 'letter') sizeStr = 'letter portrait';
+            else if (size === 'a5') sizeStr = 'A5 portrait';
+            else if (size === 'a3') sizeStr = 'A3 portrait';
+            
+            printPageStyle.innerHTML = `@page { size: ${sizeStr}; margin: 0; }`;
+        };
+
+        // Initial setup
+        document.addEventListener('DOMContentLoaded', () => {
+            setRowCount(21); // Pre-build 21 standard rows matching A4 layout
+            updateColors();
+            updateBorders();
+            updateWatermark();
+        });
+    </script>
+
+</body>
+
+</html>
